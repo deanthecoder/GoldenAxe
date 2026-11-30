@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="GoldenAxe.Tests" />
+    <InternalsVisibleTo Include="GoldenAxe.Training" />
     <ProjectReference Include="../DTC.Core/DTC.Core/DTC.Core.csproj" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
     <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />

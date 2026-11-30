@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DTC.Core", "DTC.Core\DTC.Co
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GoldenAxe.Tests", "GoldenAxe.Tests\GoldenAxe.Tests.csproj", "{9AAE1799-53ED-48FF-8DE7-9BF5862A668F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GoldenAxe.Training", "GoldenAxe.Training\GoldenAxe.Training.csproj", "{28E9BED0-FE04-4E79-995C-E70E45F330B3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -57,6 +59,18 @@ Global
 		{9AAE1799-53ED-48FF-8DE7-9BF5862A668F}.Release|x64.Build.0 = Release|Any CPU
 		{9AAE1799-53ED-48FF-8DE7-9BF5862A668F}.Release|x86.ActiveCfg = Release|Any CPU
 		{9AAE1799-53ED-48FF-8DE7-9BF5862A668F}.Release|x86.Build.0 = Release|Any CPU
+		{28E9BED0-FE04-4E79-995C-E70E45F330B3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{28E9BED0-FE04-4E79-995C-E70E45F330B3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{28E9BED0-FE04-4E79-995C-E70E45F330B3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{28E9BED0-FE04-4E79-995C-E70E45F330B3}.Debug|x64.Build.0 = Debug|Any CPU
+		{28E9BED0-FE04-4E79-995C-E70E45F330B3}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{28E9BED0-FE04-4E79-995C-E70E45F330B3}.Debug|x86.Build.0 = Debug|Any CPU
+		{28E9BED0-FE04-4E79-995C-E70E45F330B3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{28E9BED0-FE04-4E79-995C-E70E45F330B3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{28E9BED0-FE04-4E79-995C-E70E45F330B3}.Release|x64.ActiveCfg = Release|Any CPU
+		{28E9BED0-FE04-4E79-995C-E70E45F330B3}.Release|x64.Build.0 = Release|Any CPU
+		{28E9BED0-FE04-4E79-995C-E70E45F330B3}.Release|x86.ActiveCfg = Release|Any CPU
+		{28E9BED0-FE04-4E79-995C-E70E45F330B3}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
