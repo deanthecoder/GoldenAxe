@@ -2,6 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <FileVersion>0.8.0.0</FileVersion>
     <AssemblyVersion>0.8.0.0</AssemblyVersion>
     <Version>0.8</Version>
@@ -12,6 +13,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="GoldenAxe.Tests" />
     <InternalsVisibleTo Include="GoldenAxe.Training" />
+    <PackageReference Include="ppy.SDL3-CS" Version="2026.1002.1" />
     <ProjectReference Include="../DTC.Core/DTC.Core/DTC.Core.csproj" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
     <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />

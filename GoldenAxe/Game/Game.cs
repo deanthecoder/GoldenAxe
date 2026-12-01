@@ -206,14 +206,16 @@ internal sealed class Game
         }
     }
 
-    public Game ContinueIn(ArcadeData nextArea)
+    internal Game(ArcadeData area, int character, Random random, int health, int reserves, int potions)
+        : this(area, character, random)
     {
-        var next = new Game(nextArea, Array.IndexOf(HeroDefinition.All, Character), m_random);
-        next.Hero.Health = Hero.Health;
-        next.Lives = Lives;
-        next.Potions = Potions;
-        return next;
+        Hero.Health = health;
+        Lives = reserves;
+        Potions = potions;
     }
+
+    public Game ContinueIn(ArcadeData nextArea) =>
+        new(nextArea, Array.IndexOf(HeroDefinition.All, Character), m_random, Hero.Health, Lives, Potions);
 
     public void StartCamp()
     {

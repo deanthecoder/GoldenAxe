@@ -45,6 +45,7 @@ internal sealed class Fighter
     public int RespawnTick = -1;
     public Fighter Mount, Rider, Victim, HeldBy, Owner, PendingMount;
     public bool IsMount => Kind is ActorKind.Chicken or ActorKind.BlueDragon or ActorKind.RedDragon;
+    public bool IsHeavyEnemy => Kind is ActorKind.Knight or ActorKind.BadBrother or ActorKind.DeathAdder;
     public Moves FreeMoves => Kind is ActorKind.BlueDragon or ActorKind.RedDragon ? Moves.BlueDragon : Moves.Chicken;
     public bool FlameStarted;
     public bool PotionBounced;

@@ -6,13 +6,18 @@ namespace GoldenAxe.Training;
 internal sealed class HeadlessCampaign
 {
     // Ten minutes of simulated play per stage, matching the playthrough capture limit.
-    private const int StageTickLimit = 60 * 60 * 10;
+    internal const int StageTickLimit = 60 * 60 * 10;
     private readonly ArcadeData[] m_areas = Enumerable.Range(0, ArcadeData.AreaCount)
         .Select(index => new ArcadeData(ArcadeData.AssetDirectory, index)).ToArray();
 
-    public IEnumerable<StageScore> Run(int character, int seed, Func<Game, GameInput> readInput)
+    public IEnumerable<StageScore> Run(int character, int seed, Func<Game, GameInput> readInput,
+        Func<Game, bool>? endTrialEarly = null, int startingArea = 0, CastleEntry? entry = null)
     {
-        var game = new Game(m_areas[0], character, new Random(seed), playOpening: true);
+        var game = entry == null
+            ? new Game(m_areas[startingArea], character, new Random(seed), playOpening: startingArea == 0)
+            : new Game(m_areas[startingArea], character, new Random(seed), entry.Health, entry.Reserves, entry.Potions);
+        if (startingArea != 0 && entry == null)
+            game.Hero.Health = Game.MaxHeroHealth / 4 * (1 + seed % 4);
         while (true)
         {
             var stage = m_areas[game.AreaIndex].StageNumber + (game.IsCamp ? 1 : 0);
@@ -23,6 +28,8 @@ internal sealed class HeadlessCampaign
             {
                 game.Tick(readInput(game));
                 ticks++;
+                if (endTrialEarly != null && ticks % 60 == 0 && endTrialEarly(game))
+                    break;
             }
 
             var outcome = game.GameOver ? "game_over" : game.Complete ? "cleared" : "timeout";

@@ -23,6 +23,29 @@ internal static class TerrainNavigator
 {
     private static readonly (int X, int Z)[] m_directions = [(1, 0), (-1, 0), (0, 1), (0, -1)];
 
+    public static GameInput? BridgeCrossing(Game game, Fighter hero, double targetX)
+    {
+        var direction = Math.Sign(targetX - hero.X);
+        if (direction == 0)
+            return null;
+        // The break widens toward the front of the bridge. Probe this lane's actual banks.
+        var edge = 1;
+        while (edge <= 40 && game.Ground(hero.X + edge * direction, hero.Z) < 5248)
+            edge++;
+        if (edge > 40 || Math.Abs(targetX - hero.X) < edge)
+            return null;
+        var landing = hero.X + Game.HeroBargeDistance * direction;
+        if (Math.Abs(game.Ground(landing, hero.Z) - hero.Y) > 12)
+            return null;
+        var speed = hero.Vx * direction;
+        if (speed >= 3 && edge <= 24)
+            return new GameInput(X: direction, Attack: true, Run: true);
+        // From rest the six acceleration ticks consume 10.5 pixels before fire can start a barge.
+        var ticks = Math.Max(0, Math.Ceiling((3 - Math.Max(0, speed)) * 2));
+        var runup = ticks * Math.Max(0, speed) + ticks * (ticks + 1) / 4;
+        return edge <= runup + 1 ? new GameInput(X: -direction) : new GameInput(X: direction, Run: true);
+    }
+
     public static GameInput Towards(Game game, Fighter actor, double targetX, double targetZ, bool allowExit = false)
     {
         const int cellSize = 8;

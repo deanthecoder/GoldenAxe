@@ -28,9 +28,10 @@ internal sealed class Campaign : IDisposable
     private Game m_game;
     private ArcadeAudio m_audio;
     private ArcadeRenderer m_renderer;
-    private CodedController m_controller;
+    private Func<Game, GameInput> m_controller;
     private readonly KeyboardController m_keyboard = new();
     private readonly HashSet<Key> m_pressedKeys = [];
+    private readonly HashSet<Key> m_gamepadKeys = [];
     private readonly PixelScreenData m_pixels;
     private double m_accumulator;
     private int m_endTicks;
@@ -58,15 +59,19 @@ internal sealed class Campaign : IDisposable
     }
     private bool IsInteractive => m_controller == null;
 
-    public void SetKey(Key key, bool down)
+    public void SetKey(Key key, bool down) => SetKey(key, down, m_pressedKeys, m_gamepadKeys);
+
+    public void SetGamepadKey(Key key, bool down) => SetKey(key, down, m_gamepadKeys, m_pressedKeys);
+
+    private void SetKey(Key key, bool down, HashSet<Key> source, HashSet<Key> other)
     {
         if (!down)
         {
-            m_pressedKeys.Remove(key);
-            m_keyboard.SetKey(key, false);
+            if (source.Remove(key) && !other.Contains(key))
+                m_keyboard.SetKey(key, false);
             return;
         }
-        if (!m_pressedKeys.Add(key))
+        if (!source.Add(key) || other.Contains(key))
             return;
         if (key == Key.P && CanPause)
             m_keyboard.SetKey(key, true);
@@ -83,6 +88,7 @@ internal sealed class Campaign : IDisposable
     public void ClearInput()
     {
         m_pressedKeys.Clear();
+        m_gamepadKeys.Clear();
         m_keyboard.Clear();
     }
 
@@ -170,7 +176,7 @@ internal sealed class Campaign : IDisposable
                 }
                 continue;
             }
-            m_game.Tick(IsInteractive ? m_keyboard.Read() : m_controller.Read(m_game));
+            m_game.Tick(IsInteractive ? m_keyboard.Read() : m_controller(m_game));
             if ((m_game.Complete || m_game.GameOver) && ++m_endTicks >= EndDelayTicks(m_game))
             {
                 m_keyboard.Clear();
@@ -288,14 +294,23 @@ internal sealed class Campaign : IDisposable
     private void StartSelection(bool demo)
     {
         m_titleSeconds = null;
-        m_controller = demo ? new CodedController() : null;
+        m_controller = demo ? new CodedController().Read : null;
         m_selection = HeroSelection.Load(m_data, HeroPreference.Selected, demo, m_game.PlaySound);
         m_keyboard.Clear();
     }
 
-    private void StartGame(int hero)
+    internal void StartPlayback(int hero, int seed, Func<Game, GameInput> readInput)
     {
-        m_game = new Game(m_data, hero, playOpening: true);
+        m_introTicks = 0;
+        m_titleSeconds = null;
+        m_selection = null;
+        m_controller = readInput;
+        StartGame(hero, new Random(seed));
+    }
+
+    private void StartGame(int hero, Random random = null)
+    {
+        m_game = new Game(m_data, hero, random, playOpening: true);
         if (m_audio != null)
             m_game.PlaySound = m_audio.Play;
     }

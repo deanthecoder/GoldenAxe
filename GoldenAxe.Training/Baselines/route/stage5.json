@@ -1,0 +1,9 @@
+{
+  "LaunchRange": 48,
+  "LaneRange": 33,
+  "LandingOffset": 9,
+  "ApproachLane": 8,
+  "ChargeAge": 23,
+  "MagicTargets": 3,
+  "BossPriority": 128
+}

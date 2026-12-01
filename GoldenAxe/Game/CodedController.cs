@@ -131,7 +131,7 @@ internal sealed class CodedController(bool usePlunges = true)
         var dx = tx - hero.X;
         var dz = tz - hero.Z;
         if (game.AreaIndex == 2 && !game.IsCamp && hero.IsFree &&
-            hero.X is >= 4736 and <= 4912 && BridgeCrossing(game, hero, tx) is { } crossing)
+            hero.X is >= 4736 and <= 4912 && TerrainNavigator.BridgeCrossing(game, hero, tx) is { } crossing)
             return crossing;
         if (target != null && item == null && Math.Abs(target.Y - hero.Y) > 24)
             return TerrainNavigator.Towards(game, hero, tx, tz);
@@ -232,8 +232,7 @@ internal sealed class CodedController(bool usePlunges = true)
     {
         var hero = game.Hero;
         // Start a running plunge from the next lane so the wind-up is outside weapon reach.
-        var heavy = target.Kind is ActorKind.Knight or ActorKind.BadBrother or ActorKind.DeathAdder;
-        if (usePlunges && heavy &&
+        if (usePlunges && target.IsHeavyEnemy &&
             target.Health > 6 && Math.Abs(dx) is >= 12 and <= 64 && Math.Abs(dz) < 8 &&
             Math.Abs(target.Y - hero.Y) <= 8 && target.State != FighterState.Hurt)
         {
@@ -243,7 +242,7 @@ internal sealed class CodedController(bool usePlunges = true)
             if (CanSidestep(game, hero, -side, 10))
                 return new GameInput(Z: -side);
         }
-        if ((heavy || target.Rider != null) &&
+        if ((target.IsHeavyEnemy || target.Rider != null) &&
             Math.Abs(dx) is >= 18 and <= 96 && Math.Abs(dz) < 5 && chargeEnd is >= 0 and <= 320 &&
             HasFlatApproach(game, hero, Math.Sign(dx), 64))
             return new GameInput(Math.Sign(dx), Run: true);
@@ -272,29 +271,6 @@ internal sealed class CodedController(bool usePlunges = true)
         var z = hero.Z + direction * distance;
         var ground = game.Ground(hero.X, z);
         return Math.Abs(ground - hero.Y) <= 8 && game.ProjectView(hero.X, z, ground).Y is >= 16 and <= 208;
-    }
-
-    private static GameInput? BridgeCrossing(Game game, Fighter hero, double targetX)
-    {
-        var direction = Math.Sign(targetX - hero.X);
-        if (direction == 0)
-            return null;
-        // The break widens toward the front of the bridge. Probe this lane's actual banks.
-        var edge = 1;
-        while (edge <= 40 && game.Ground(hero.X + edge * direction, hero.Z) < 5248)
-            edge++;
-        if (edge > 40 || Math.Abs(targetX - hero.X) < edge)
-            return null;
-        var landing = hero.X + Game.HeroBargeDistance * direction;
-        if (Math.Abs(game.Ground(landing, hero.Z) - hero.Y) > 12)
-            return null;
-        var speed = hero.Vx * direction;
-        if (speed >= 3 && edge <= 24)
-            return new GameInput(X: direction, Attack: true, Run: true);
-        // From rest the six acceleration ticks consume 10.5 pixels before fire can start a barge.
-        var ticks = Math.Max(0, Math.Ceiling((3 - Math.Max(0, speed)) * 2));
-        var runup = ticks * Math.Max(0, speed) + ticks * (ticks + 1) / 4;
-        return edge <= runup + 1 ? new GameInput(X: -direction) : new GameInput(X: direction, Run: true);
     }
 
     private GameInput? AvoidLightning(Game game, Fighter hero)
@@ -381,10 +357,10 @@ internal sealed class CodedController(bool usePlunges = true)
         // The formation sequence can outlast a whole wave. Save the cast until it can hit Death Adder too.
         if (enemies.Any(a => a.Kind == ActorKind.DeathAdder && a.State == FighterState.Entering))
             return false;
-        // Tyris needs five potions for level two; three still buys only her weakest spell.
-        var worthwhile = game.Potions >= 2 && (game.Character.MagicKey == "tyris"
-            ? game.Boss || game.Character.GetMagicLevel(game.Potions) >= 2 && targets.Length >= 3
-            : targets.Length >= 2);
+        // Casting empties the meter. A large stock is worth spending on a crowd or a heavy.
+        var worthwhile = game.Potions >= 5
+            ? targets.Length >= 3 || targets.Any(a => a.IsHeavyEnemy)
+            : game.Potions >= 2 && (game.Character.MagicKey == "tyris" ? game.Boss : targets.Length >= 2);
         if (!worthwhile)
         {
             m_magicWaitTick = null;

@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="System.Numerics.Tensors" Version="8.0.0" />
     <ProjectReference Include="../GoldenAxe/GoldenAxe.csproj" />
   </ItemGroup>
 </Project>

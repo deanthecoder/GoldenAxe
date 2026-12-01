@@ -127,6 +127,24 @@ public class GoldenAxeGameplayTests
         Assert.That(controller.Read(game).Magic, Is.True, "A visible, hittable group warrants magic.");
     }
 
+    [TestCase(0, 2, false, true)]
+    [TestCase(0, 6, false, false)]
+    [TestCase(1, 9, false, false)]
+    [TestCase(0, 6, true, true)]
+    [TestCase(1, 9, true, true)]
+    public void AutoplayWeighsTheWholePotionStockAgainstTwoTargets(int character, int potions, bool includesKnight, bool shouldCast)
+    {
+        var game = new Game(m_areas[0], character);
+        game.Actors.RemoveAll(a => a != game.Hero);
+        typeof(Game).GetField("m_spawnIndex", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .SetValue(game, m_areas[0].Spawns.Length);
+        typeof(Game).GetProperty(nameof(Game.Potions))!.SetValue(game, potions);
+        game.Add(ActorKind.Heninger, Moves.Heninger, 0x18, 16, game.Hero.X + 80, game.Hero.Z);
+        game.Add(includesKnight ? ActorKind.Knight : ActorKind.Longmoan, includesKnight ? Moves.Knight : Moves.Longmoan,
+            0x18, 16, game.Hero.X + 96, game.Hero.Z);
+        Assert.That(new CodedController().Read(game).Magic, Is.EqualTo(shouldCast));
+    }
+
     [TestCase(false)]
     [TestCase(true)]
     public void AutoplayWaitsForTheRestOfTheWaveButNotForever(bool entering)
