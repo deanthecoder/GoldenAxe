@@ -72,7 +72,10 @@ internal sealed class ForestOpening
                 if (attack.Index is 1 or 7)
                     game.EmitSound(ArcadeSound.AttackGrunt, m_soldier);
                 else if (attack.Index is 3 or 9)
+                {
                     game.EmitSound(ArcadeSound.SoldierRecoil, m_villager);
+                    game.ScatterOpeningHitFragments(m_soldier, m_villager);
+                }
             }
             attack.Tick();
         }

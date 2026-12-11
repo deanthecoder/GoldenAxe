@@ -568,6 +568,8 @@ public class GoldenAxeGameplayTests
         AdvanceTo(148);
         Assert.That((villager.Animation.Current.Frame, soldier.Animation.Current.Frame), Is.EqualTo((609, 131)));
         AdvanceTo(163);
+        Assert.That(game.HitFragments.GroupBy(f => f.Tick).Select(group => (group.Key, group.Count())),
+            Is.EqualTo(new[] { (124, 5), (152, 5) }));
         Assert.That((soldier.Facing, soldier.Animation.Address), Is.EqualTo((1, 0xa228)));
         AdvanceTo(209);
         Assert.That(game.Opening.ShowingDialogue, Is.True);

@@ -60,6 +60,8 @@ internal sealed class Game
 
     private readonly ArcadeData m_data;
     private readonly Random m_random;
+    private readonly List<HitFragment> m_hitFragments = [];
+    internal IReadOnlyList<HitFragment> HitFragments => m_hitFragments;
     private readonly List<DustPuff> m_landingDust = [];
     private readonly List<LightningMark> m_lightningTrail = [];
     private readonly List<SmokePuff> m_dragonSmoke = [];
@@ -230,6 +232,7 @@ internal sealed class Game
         EndStateTicks = 0;
         // The camp has its own clock; a previous respawn must not hide the sleeping hero.
         Hero.RespawnTick = -1;
+        m_hitFragments.Clear();
         m_landingDust.Clear();
         m_lightningTrail.Clear();
         m_dragonSmoke.Clear();
@@ -328,6 +331,7 @@ internal sealed class Game
             return;
         }
         TickCount++;
+        m_hitFragments.RemoveAll(fragment => TickCount - fragment.Tick >= fragment.Lifetime);
         if (Opening != null)
         {
             if (Opening.Tick(this, input.AdvanceDialogue))
@@ -1984,6 +1988,7 @@ internal sealed class Game
         var attack = m_data.Attacks[actor.Animation.Address];
         if (actor.Animation.Index == attack[2] && actor.Struck.Add(victim.Id))
         {
+            ScatterHitFragments(actor, victim, attack);
             Damage(victim, attack[1]);
             EmitSound(ArcadeSound.SoldierHeavyRecoil, victim);
             victim.Flash = 3;
@@ -2141,8 +2146,24 @@ internal sealed class Game
                 EmitSound(ArcadeSound.Hammer, target);
             actor.Struck.Add(target.Id);
             actor.Connected = true;
+            ScatterHitFragments(actor, target.Rider ?? target, attack);
             Hit(actor, target, attack[1], attack[0] >= 5, attack[0]);
         }
+    }
+
+    internal void ScatterOpeningHitFragments(Fighter soldier, Fighter villager) =>
+        HitFragment.Scatter(m_hitFragments, m_data, villager, null, null, Math.Sign(villager.X - soldier.X),
+            this, TickCount, heavy: false);
+
+    private void ScatterHitFragments(Fighter source, Fighter target, int[] attack)
+    {
+        if ((!target.IsEnemy && target != Hero) || target.Health <= 0 || attack[1] <= 0)
+            return;
+        var swing = source.Animation.Current;
+        var hitX = source.X + (swing.Dx + (attack[3] + attack[4]) * 0.5) * source.Facing;
+        var hitY = source.Y + swing.Dy + (attack[5] + attack[6]) * 0.5;
+        HitFragment.Scatter(m_hitFragments, m_data, target, hitX, hitY, source.Facing,
+            this, TickCount, attack[0] >= 5 || attack[1] >= target.Health);
     }
 
     internal bool CanReachWithNextSwing(Fighter target)

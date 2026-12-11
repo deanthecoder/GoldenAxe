@@ -168,6 +168,8 @@ internal sealed class ArcadeRenderer
             dustTints = SampleLandingDustTints(screen, game);
             DrawFireballHeatHaze(screen, game);
             GroundFog.Draw(screen, game, m_data.CameraY, tint, effectOpacity);
+            foreach (var fragment in game.HitFragments)
+                fragment.Draw(screen, game, m_bloodColors, effectOpacity, grounded: true);
             DrawContactShadows(screen, game);
             DrawMagicGroundGlow(screen, game, tint, effectOpacity);
             if (game.IsCamp)
@@ -332,6 +334,8 @@ internal sealed class ArcadeRenderer
             if (game.MagicTick < 0)
                 DrawFloorLightningGlow(screen, game, tint, effectOpacity);
             DrawLandingDust(screen, game, dustTints);
+            foreach (var fragment in game.HitFragments)
+                fragment.Draw(screen, game, m_bloodColors, effectOpacity, grounded: false);
             if (game.MagicTick < 0)
                 PotionSparkles.DrawBursts(screen, game, m_lightBlue, m_data.White, effectOpacity);
         }
