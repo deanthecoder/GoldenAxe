@@ -40,6 +40,16 @@ I found this little chap’s hopping animation in the original Golden Axe ROM. A
 
 Download the installer for Windows x64, the disk image for Apple Silicon or Intel Mac, or the archive for Linux x64. On Linux, extract the archive and run `./GoldenAxe` inside the extracted folder. [Download Golden Axe](https://github.com/deanthecoder/GoldenAxe/releases/latest)
 
+### If macOS blocks Golden Axe on first launch
+
+Only use these steps for a copy you downloaded directly from [this project's GitHub Releases](https://github.com/deanthecoder/GoldenAxe/releases/latest), and only if you trust the download.
+
+1. Open the Mac disk image (`.dmg`), drag Golden Axe to **Applications**, and try opening it from there.
+2. If macOS says it can't verify the developer or check the app for malicious software, dismiss the alert. Open **System Settings → Privacy & Security**, scroll to **Security**, and click **Open Anyway** for Golden Axe.
+3. Confirm the prompt and authenticate if asked. This allows this copy of the app without turning off Gatekeeper. If **Open Anyway** isn't shown, try opening the app again and return to Settings; the button is only available for about an hour after an attempt.
+
+If macOS says the app **will damage your computer** or that it **is damaged**, don't override the warning. See [Apple's guide to opening apps safely](https://support.apple.com/en-gb/102445).
+
 Press a key or the left face button on a connected gamepad to start. At the skull, move left or right to rotate the heroes, then press Attack to choose.
 
 | Action | Keyboard | Gamepad |
