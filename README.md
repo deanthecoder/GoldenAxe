@@ -46,10 +46,11 @@ Press a key or the left face button on a connected gamepad to start. At the skul
 | --- | --- | --- |
 | Move | Arrow keys | D-pad or left stick |
 | Run | Double-tap Left or Right | Double-tap left or right on the D-pad or stick |
-| Attack, choose a hero, advance dialogue or skip the map | Ctrl | Left face button (Xbox X / PlayStation □) |
-| Jump | Space | Top face button (Y / △) |
-| Cast magic | Tab | Right face button (B / ○) |
-| Dismount | Shift + Space | Left shoulder + Jump |
+| Attack, choose a hero, advance dialogue or skip the map | Ctrl or S | Left face button (Xbox X / PlayStation □) |
+| Jump | Space or D | Top face button (Y / △) |
+| Cast magic | Tab or A | Right face button (B / ○) |
+| Dismount | Shift + Space or Shift + D | Left shoulder + Jump |
+| Toggle fullscreen | Alt + Enter (Windows/Linux), Command + Return (Mac) | — |
 | Pause or resume | P | Start / Options |
 | Return from hero selection to the title | Esc | Back / View / Create |
 

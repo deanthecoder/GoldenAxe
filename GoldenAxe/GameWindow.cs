@@ -19,6 +19,9 @@ internal sealed class GameWindow : Window
     private readonly WriteableBitmap m_bitmap = new(new PixelSize(ArcadeData.Width, ArcadeData.Height),
         new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque);
     private readonly Image m_image;
+    private readonly GameBackdrop m_backdrop = new();
+    private WindowState m_windowedState;
+    private bool m_fullscreenKeyHeld;
     private readonly Campaign m_campaign;
     private GamepadController m_gamepad;
 
@@ -34,7 +37,7 @@ internal sealed class GameWindow : Window
         Background = Brushes.Black;
         m_image = new Image { Source = m_bitmap, Stretch = Stretch.Uniform };
         RenderOptions.SetBitmapInterpolationMode(m_image, BitmapInterpolationMode.None);
-        Content = m_image;
+        Content = new Grid { ClipToBounds = true, Children = { m_backdrop, m_image } };
         m_campaign = new Campaign(sound);
         m_timer.Tick += (_, _) => UpdateFrame();
         Opened += (_, _) =>
@@ -43,27 +46,56 @@ internal sealed class GameWindow : Window
             m_clock.Start();
             m_timer.Start();
         };
-        Deactivated += (_, _) => m_campaign.ClearInput();
+        Deactivated += (_, _) =>
+        {
+            m_fullscreenKeyHeld = false;
+            m_campaign.ClearInput();
+        };
         Closed += (_, _) =>
         {
             m_timer.Stop();
             m_gamepad?.Dispose();
             m_campaign.Dispose();
             m_bitmap.Dispose();
+            m_backdrop.Dispose();
         };
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        m_campaign.SetKey(e.Key, true);
+        var modifier = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Alt;
+        if (e.Key == Key.Enter && (m_fullscreenKeyHeld || e.KeyModifiers == modifier))
+        {
+            if (!m_fullscreenKeyHeld)
+            {
+                m_fullscreenKeyHeld = true;
+                if (WindowState == WindowState.FullScreen)
+                    WindowState = m_windowedState;
+                else
+                {
+                    m_windowedState = WindowState;
+                    WindowState = WindowState.FullScreen;
+                }
+            }
+        }
+        else if (!IsDisplayModifier(e.Key))
+            m_campaign.SetKey(e.Key, true);
         e.Handled = true;
     }
 
     protected override void OnKeyUp(KeyEventArgs e)
     {
-        m_campaign.SetKey(e.Key, false);
+        if (e.Key == Key.Enter && m_fullscreenKeyHeld)
+            m_fullscreenKeyHeld = false;
+        else if (!IsDisplayModifier(e.Key))
+            m_campaign.SetKey(e.Key, false);
         e.Handled = true;
     }
+
+    // A display shortcut must also leave an idle title screen or demo playing.
+    private static bool IsDisplayModifier(Key key) => OperatingSystem.IsMacOS()
+        ? key is Key.LWin or Key.RWin
+        : key is Key.LeftAlt or Key.RightAlt;
 
     private void UpdateFrame()
     {
@@ -80,6 +112,7 @@ internal sealed class GameWindow : Window
                 for (var y = 0; y < ArcadeData.Height; y++)
                     Marshal.Copy(m_frame, y * ArcadeData.Width, surface.Address + y * surface.RowBytes, ArcadeData.Width);
         }
+        m_backdrop.Update(m_frame, ClientSize);
         m_image.InvalidateVisual();
     }
 }

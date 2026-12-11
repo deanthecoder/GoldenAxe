@@ -40,6 +40,7 @@ internal sealed class KeyboardController
                 return;
             switch (key)
             {
+                case Key.S:
                 case Key.LeftCtrl:
                 case Key.RightCtrl:
                     m_attack = true;
@@ -47,12 +48,14 @@ internal sealed class KeyboardController
                 case Key.P:
                     m_pausePressed = !m_pausePressed;
                     break;
+                case Key.D:
                 case Key.Space:
                     if (m_held.Contains(Key.LeftShift) || m_held.Contains(Key.RightShift))
                         m_dismount = true;
                     else
                         m_jump = true;
                     break;
+                case Key.A:
                 case Key.Tab:
                     m_magic = true;
                     break;
@@ -83,7 +86,7 @@ internal sealed class KeyboardController
         {
             var x = (m_held.Contains(Key.Right) ? 1 : 0) - (m_held.Contains(Key.Left) ? 1 : 0);
             var z = (m_held.Contains(Key.Down) ? 1 : 0) - (m_held.Contains(Key.Up) ? 1 : 0);
-            var attack = m_attack || m_held.Contains(Key.LeftCtrl) || m_held.Contains(Key.RightCtrl);
+            var attack = m_attack || m_held.Contains(Key.S) || m_held.Contains(Key.LeftCtrl) || m_held.Contains(Key.RightCtrl);
             var run = x != 0 && m_runDirection == (x < 0 ? Key.Left : Key.Right);
             var input = new GameInput(x, z, attack, m_jump, m_magic, run, m_dismount, AdvanceDialogue: m_attack);
             m_attack = m_jump = m_magic = m_dismount = false;
