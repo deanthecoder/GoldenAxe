@@ -25,6 +25,7 @@ internal sealed class Game
     internal const int HealthSlots = 4;
     internal const int HealthPerSlot = 16;
     internal const int MaxHeroHealth = HealthSlots * HealthPerSlot;
+    internal const int StartingLives = 2;
     internal const int FireballImpactTicks = 14;
     internal const int FlameFadeTicks = 12;
     internal const int HeroFadeTicks = 18;
@@ -149,7 +150,7 @@ internal sealed class Game
     public int AreaIndex => m_data.AreaIndex;
     public double Progress => 4096 - CameraX - 7;
     public int Potions { get; private set; } = 1;
-    public int Lives { get; private set; } = 2;
+    public int Lives { get; private set; } = StartingLives;
     public int Kills { get; private set; }
     public int Throws { get; private set; }
     public bool Complete { get; private set; }
@@ -210,13 +211,19 @@ internal sealed class Game
         }
     }
 
-    public Game ContinueIn(ArcadeData nextArea)
+    public Game ContinueIn(ArcadeData nextArea) => StartFrom(CreateCheckpoint(), nextArea, m_random);
+
+    /// <summary>Captures what the player carries into an area. Take it as the area starts.</summary>
+    internal AreaCheckpoint CreateCheckpoint() =>
+        new(AreaIndex, Array.IndexOf(HeroDefinition.All, Character), Hero.Health, Lives, Potions);
+
+    internal static Game StartFrom(AreaCheckpoint checkpoint, ArcadeData area, Random random = null)
     {
-        var next = new Game(nextArea, Array.IndexOf(HeroDefinition.All, Character), m_random);
-        next.Hero.Health = Hero.Health;
-        next.Lives = Lives;
-        next.Potions = Potions;
-        return next;
+        var game = new Game(area, checkpoint.Hero, random, playOpening: true);
+        game.Hero.Health = checkpoint.Health;
+        game.Lives = checkpoint.Lives;
+        game.Potions = checkpoint.Potions;
+        return game;
     }
 
     public void StartCamp()

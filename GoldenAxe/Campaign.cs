@@ -50,6 +50,8 @@ internal sealed class Campaign : IDisposable
     private bool ShowingAlbum => m_map != null && m_game.RescuingCaptives;
     private double AlbumBrightness => Math.Clamp(1 - (m_mapSeconds - m_albumFadeAt) / 0.8, 0, 1);
     private PauseScreen m_pause = new();
+    private readonly SaveGameStore m_saveGame;
+    private AreaCheckpoint m_checkpoint;
     private bool CanPause => m_introTicks == 0 && !m_titleSeconds.HasValue && m_selection == null;
 
     internal static int EndDelayTicks(Game game) => game.RescuingCaptives
@@ -62,6 +64,7 @@ internal sealed class Campaign : IDisposable
         return fadeTicks < duration ? Math.Clamp(fadeTicks * 30 / duration, 0, 30) : Math.Min(30, game.TickCount);
     }
     private bool IsInteractive => m_controller == null;
+    private bool CanSave => IsInteractive && CanPause && m_map == null && !m_game.Complete && !m_game.GameOver;
 
     public void SetKey(Key key, bool down) => SetKey(key, down, m_pressedKeys, m_gamepadKeys);
 
@@ -77,6 +80,18 @@ internal sealed class Campaign : IDisposable
         }
         if (!source.Add(key) || other.Contains(key))
             return;
+        // These must come first: any other key starts the title, leaves the demo or fades the album.
+        if (key == Key.F5)
+        {
+            if (CanSave)
+                m_saveGame.Save(m_checkpoint);
+            return;
+        }
+        if (key == Key.F9)
+        {
+            LoadCheckpoint();
+            return;
+        }
         if (ShowingAlbum)
         {
             m_albumFadeAt = Math.Min(m_albumFadeAt, m_mapSeconds);
@@ -109,8 +124,9 @@ internal sealed class Campaign : IDisposable
         m_map?.Dispose();
     }
 
-    public Campaign(bool sound)
+    public Campaign(bool sound, SaveGameStore saveGame = null)
     {
+        m_saveGame = saveGame ?? new SaveGameStore(SaveGameStore.DefaultFile);
         LoadArea(0);
         m_pixels = new PixelScreenData(ArcadeData.Width, ArcadeData.Height, m_data.Palette);
         m_intro = ArcadeTitleCard.Load("intro.png", m_data.Palette.Length);
@@ -280,12 +296,25 @@ internal sealed class Campaign : IDisposable
         }
 
         LoadArea(m_game.AreaIndex + 1);
-        m_game = m_game.ContinueIn(m_data);
-        if (m_audio != null)
-            m_game.PlaySound = m_audio.Play;
+        BeginArea(m_game.ContinueIn(m_data));
     }
 
-    private void StartCycle()
+    private void LoadCheckpoint()
+    {
+        // Read first, so a missing or damaged save leaves the current screen alone.
+        if (m_saveGame.Load() is not { } checkpoint)
+            return;
+        if (m_pause.Paused)
+            m_audio?.SetPaused(false);
+        ResetScreens();
+        m_introTicks = 0;
+        m_titleSeconds = null;
+        LoadArea(checkpoint.Area);
+        m_album = new VictoryAlbum();
+        BeginArea(Game.StartFrom(checkpoint, m_data));
+    }
+
+    private void ResetScreens()
     {
         m_pause = new PauseScreen();
         m_map?.Dispose();
@@ -295,6 +324,11 @@ internal sealed class Campaign : IDisposable
         m_keyboard.Clear();
         m_accumulator = 0;
         m_endTicks = 0;
+    }
+
+    private void StartCycle()
+    {
+        ResetScreens();
         LoadArea(0);
         StartGame(HeroPreference.Selected);
         m_fadeInTitle = m_introTicks > 0;
@@ -314,7 +348,13 @@ internal sealed class Campaign : IDisposable
     private void StartGame(int hero)
     {
         m_album = new VictoryAlbum();
-        m_game = new Game(m_data, hero, playOpening: true);
+        BeginArea(new Game(m_data, hero, playOpening: true));
+    }
+
+    private void BeginArea(Game game)
+    {
+        m_game = game;
+        m_checkpoint = game.CreateCheckpoint();
         if (m_audio != null)
             m_game.PlaySound = m_audio.Play;
     }

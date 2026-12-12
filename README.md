@@ -62,9 +62,13 @@ Press a key or the left face button on a connected gamepad to start. At the skul
 | Dismount | Shift + Space or Shift + D | Left shoulder + Jump |
 | Toggle fullscreen | Alt + Enter (Windows/Linux), Command + Return (Mac) | — |
 | Pause or resume | P | Start / Options |
+| Save the start of the current area | F5 | — |
+| Load the saved area | F9 | — |
 | Return from hero selection to the title | Esc | Back / View / Create |
 
 Leave the title screen idle for 15 seconds to watch a hero play. Press Attack during autoplay to return to the title. Launch with `--mute` for quiet play.
+
+There is one save slot. F5 works while you are playing and keeps the health, lives and potions you had when you entered the area. F9 works on any screen and replaces the current game without asking.
 
 ## A couple of my other projects
 
