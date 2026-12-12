@@ -65,6 +65,7 @@ internal sealed class Game
     private readonly List<DustPuff> m_landingDust = [];
     private readonly List<LightningMark> m_lightningTrail = [];
     private readonly List<SmokePuff> m_dragonSmoke = [];
+    private readonly List<ScorchMark> m_scorchMarks = [];
     private readonly List<MagicGroundGlow> m_magicGroundGlow = [];
     private readonly List<PotionPickup> m_potionPickups = [];
     private readonly List<Fighter> m_fadingPickups = [];
@@ -110,6 +111,7 @@ internal sealed class Game
     public IReadOnlyList<DustPuff> LandingDust => m_landingDust;
     public IReadOnlyList<LightningMark> LightningTrail => m_lightningTrail;
     public IReadOnlyList<SmokePuff> DragonSmoke => m_dragonSmoke;
+    public IReadOnlyList<ScorchMark> ScorchMarks => m_scorchMarks;
     public IReadOnlyList<MagicGroundGlow> MagicGroundGlows => m_magicGroundGlow;
     public IReadOnlyList<PotionPickup> PotionPickups => m_potionPickups;
     public IReadOnlyList<Fighter> FadingPickups => m_fadingPickups;
@@ -236,6 +238,7 @@ internal sealed class Game
         m_landingDust.Clear();
         m_lightningTrail.Clear();
         m_dragonSmoke.Clear();
+        m_scorchMarks.Clear();
         m_magicGroundGlow.Clear();
         m_potionPickups.Clear();
         m_fadingPickups.Clear();
@@ -347,6 +350,7 @@ internal sealed class Game
             EagleSkyTick++;
         m_stoneBodies.RemoveAll(body => body.X < Progress - 100);
         m_dragonSmoke.RemoveAll(puff => TickCount - puff.Tick >= puff.Duration);
+        m_scorchMarks.RemoveAll(mark => mark.Opacity(TickCount) <= 0);
         m_magicGroundGlow.RemoveAll(glow => TickCount - glow.Tick >= MagicGroundGlow.FadeTicks);
         m_potionPickups.RemoveAll(pickup => TickCount - pickup.Tick >= PotionPickup.Lifetime);
         m_fadingPickups.RemoveAll(pickup => TickCount - pickup.PickupTick >= PickupFadeTicks);
@@ -1833,6 +1837,14 @@ internal sealed class Game
         var height = Math.Max(0, ground - flame.Y);
         var strength = flame.Kind == ActorKind.Flame ? Math.Min(1, frame.Width / 42.0) : 1 / (1 + height / 65);
         RefreshGroundHeat(x, flame.Z, strength, "tyris");
+        // The narrow opening frames are still airborne. Char the floor once at full reach.
+        if (flame.Kind != ActorKind.Flame || strength < 1 || ground is <= 3840 or >= 5248)
+            return;
+        if (m_scorchMarks.Exists(mark => mark.FlameId == flame.Id))
+            return;
+        m_scorchMarks.Add(new ScorchMark(flame.Id, x, flame.Z, ground));
+        if (m_scorchMarks.Count > ScorchMark.Limit)
+            m_scorchMarks[^(ScorchMark.Limit + 1)].FadeStart = TickCount;
     }
 
     private void RefreshGroundHeat(double x, double z, double strength, string magicKey)

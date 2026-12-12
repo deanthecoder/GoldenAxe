@@ -1448,6 +1448,32 @@ public class GoldenAxeGameplayTests
         Assert.That(EagleFeathers.IsVisible(game), Is.False);
     }
 
+    [Test]
+    public void BlueDragonScorchesOutlastHeatAndRetireOldestFirst()
+    {
+        var game = new Game(m_areas[0], random: new Random(0));
+        var dragon = game.Add(ActorKind.BlueDragon, game.Character.DragonMoves, 0x43, 99, game.Hero.X + 65, game.Hero.Z);
+        dragon.Facing = 1;
+        dragon.Rider = game.Hero;
+        game.Hero.Mount = dragon;
+        for (var tick = 0; tick < 600 && game.ScorchMarks.Count <= ScorchMark.Limit; tick++)
+            game.Tick(new GameInput(Attack: true));
+
+        Assert.That(game.ScorchMarks.Count, Is.EqualTo(6));
+        var oldest = game.ScorchMarks.First();
+        Assert.That(oldest.FadeStart, Is.EqualTo(game.TickCount));
+        for (var tick = 0; tick < ScorchMark.FadeTicks / 2; tick++)
+            game.Tick(default);
+        Assert.That(oldest.Opacity(game.TickCount), Is.EqualTo(0.5));
+        for (var tick = 0; tick < MagicGroundGlow.FadeTicks + 60; tick++)
+            game.Tick(default);
+
+        Assert.That(game.MagicGroundGlows, Is.Empty);
+        Assert.That(game.ScorchMarks, Does.Not.Contain(oldest));
+        Assert.That(game.ScorchMarks.Count, Is.EqualTo(5));
+        Assert.That(game.ScorchMarks.All(mark => mark.FadeStart == null), Is.True);
+    }
+
     [TestCase(-1)]
     [TestCase(1)]
     public void GroundBreathingDragonStartsEveryFlameFacingForward(int facing)

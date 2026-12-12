@@ -133,6 +133,25 @@ internal sealed class ArcadeRenderer
         Layer(screen, m_data.Background, backgroundX, backgroundY, palette, false, true, skipSky: drawSky,
             previousPalette: previousPalette, opacity: paletteOpacity);
         Layer(screen, m_data.Foreground, (int)u, v, palette, false, false, previousPalette: previousPalette, opacity: paletteOpacity);
+        if (game.AreaIndex == 0 && !game.IsCamp && u < 84)
+        {
+            ReadOnlySpan<ushort> imprint =
+            [
+                0b1110_0_111_0_0111,
+                0b1001_0_010_0_1000,
+                0b1001_0_010_0_1000,
+                0b1001_0_010_0_1000,
+                0b1110_0_010_0_0111
+            ];
+            for (var row = 0; row < imprint.Length; row++)
+            for (var bit = 0; bit < 13; bit++)
+            {
+                var x = 83 - (int)u - bit;
+                var y = 402 - v + row;
+                if ((imprint[row] & (1 << bit)) != 0 && (uint)x < screen.Width && (uint)y < screen.Height)
+                    screen.ShadePixel(y * screen.Width + x, 68);
+            }
+        }
         if (SceneryEyes.Sample(game.AreaIndex, game.IsCamp, game.TickCount) is { } eye)
         {
             var frame = m_data.Frames[eye.Frame];
@@ -170,6 +189,8 @@ internal sealed class ArcadeRenderer
             GroundFog.Draw(screen, game, m_data.CameraY, tint, effectOpacity);
             foreach (var fragment in game.HitFragments)
                 fragment.Draw(screen, game, m_bloodColors, effectOpacity, grounded: true);
+            foreach (var mark in game.ScorchMarks)
+                mark.Draw(screen, game, effectOpacity);
             DrawContactShadows(screen, game);
             DrawMagicGroundGlow(screen, game, tint, effectOpacity);
             if (game.IsCamp)
