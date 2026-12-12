@@ -20,7 +20,7 @@ internal sealed class SaveGameStore(string file)
     internal static string DefaultFile { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DeanTheCoder", "GoldenAxe", "save.json");
 
-    public void Save(AreaCheckpoint checkpoint)
+    public bool Save(AreaCheckpoint checkpoint)
     {
         try
         {
@@ -30,10 +30,12 @@ internal sealed class SaveGameStore(string file)
             File.WriteAllText(temporary, JsonConvert.SerializeObject(new SaveFile(CurrentVersion,
                 checkpoint.Area, checkpoint.Hero, checkpoint.Health, checkpoint.Lives, checkpoint.Potions)));
             File.Move(temporary, file, overwrite: true);
+            return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             System.Diagnostics.Trace.TraceWarning(e.Message);
+            return false;
         }
     }
 

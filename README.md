@@ -68,7 +68,7 @@ Press a key or the left face button on a connected gamepad to start. At the skul
 
 Leave the title screen idle for 15 seconds to watch a hero play. Press Attack during autoplay to return to the title. Launch with `--mute` for quiet play.
 
-There is one save slot. F5 works while you are playing and keeps the health, lives and potions you had when you entered the area. F9 works on any screen and replaces the current game without asking.
+There is one save slot. F5 works during play or while paused and keeps the health, lives and potions you had when you entered the area. **SAVED** briefly appears when the save succeeds. Saving in camp records the start of the area you just finished. F9 works on any screen and replaces the current game without asking.
 
 ## A couple of my other projects
 

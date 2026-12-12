@@ -172,8 +172,33 @@ public class SaveGameTests
         AssertPlaying(checkpoint);
     }
 
+    [TestCase(0, 2)]
+    [TestCase(1, 2)]
+    [TestCase(1, 0)]
+    public void LoadingWithoutHealthResolvesTheLostLife(int area, int lives)
+    {
+        Play(new AreaCheckpoint(area, 0, 0, lives, 2));
+        Assert.That(Game.Hero.State, Is.EqualTo(FighterState.Respawning));
+        for (var tick = 0; tick < 91; tick++)
+            Game.Tick(default);
+
+        Assert.That(Game.GameOver, Is.EqualTo(lives == 0));
+        Assert.That(Game.Lives, Is.EqualTo(Math.Max(0, lives - 1)));
+        if (lives > 0)
+            Assert.That(Game.Hero.Health, Is.EqualTo(GoldenAxe.Game.MaxHeroHealth));
+    }
+
     [Test]
-    public void AreaEnteredWithoutHealthCanStillBeLoaded() => Play(new AreaCheckpoint(1, 0, 0, 2, 2));
+    public void FailedSaveClearsPreviousConfirmation()
+    {
+        Play(new AreaCheckpoint(1, 0, 40, 2, 2));
+        Tap(Key.F5);
+        Assert.That(Field<double>("m_savedSeconds"), Is.Positive);
+        File.Delete(m_file);
+        Directory.CreateDirectory(m_file);
+        Tap(Key.F5);
+        Assert.That(Field<double>("m_savedSeconds"), Is.Zero);
+    }
 
     [Test]
     public void PausedGameCanSaveAndLoadingUnpauses()
@@ -185,6 +210,9 @@ public class SaveGameTests
         Tap(Key.F5);
         Assert.That(Field<PauseScreen>("m_pause").Paused, Is.True);
         Assert.That(m_store.Load(), Is.EqualTo(checkpoint));
+        Assert.That(Field<double>("m_savedSeconds"), Is.Positive);
+        m_campaign.Update(1.6);
+        Assert.That(Field<double>("m_savedSeconds"), Is.Zero);
         Tap(Key.F9);
         AssertPlaying(checkpoint);
     }

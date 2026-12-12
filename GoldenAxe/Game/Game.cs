@@ -219,10 +219,12 @@ internal sealed class Game
 
     internal static Game StartFrom(AreaCheckpoint checkpoint, ArcadeData area, Random random = null)
     {
-        var game = new Game(area, checkpoint.Hero, random, playOpening: true);
+        var game = new Game(area, checkpoint.Hero, random, playOpening: checkpoint.Health > 0);
         game.Hero.Health = checkpoint.Health;
         game.Lives = checkpoint.Lives;
         game.Potions = checkpoint.Potions;
+        if (game.Hero.Health == 0)
+            game.Die(game.Hero);
         return game;
     }
 

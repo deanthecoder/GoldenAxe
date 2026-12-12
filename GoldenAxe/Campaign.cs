@@ -52,6 +52,7 @@ internal sealed class Campaign : IDisposable
     private PauseScreen m_pause = new();
     private readonly SaveGameStore m_saveGame;
     private AreaCheckpoint m_checkpoint;
+    private double m_savedSeconds;
     private bool CanPause => m_introTicks == 0 && !m_titleSeconds.HasValue && m_selection == null;
 
     internal static int EndDelayTicks(Game game) => game.RescuingCaptives
@@ -84,7 +85,7 @@ internal sealed class Campaign : IDisposable
         if (key == Key.F5)
         {
             if (CanSave)
-                m_saveGame.Save(m_checkpoint);
+                m_savedSeconds = m_saveGame.Save(m_checkpoint) ? 1.5 : 0;
             return;
         }
         if (key == Key.F9)
@@ -140,6 +141,16 @@ internal sealed class Campaign : IDisposable
     }
 
     public void Update(double elapsed)
+    {
+        UpdateScene(elapsed);
+        if (m_savedSeconds <= 0)
+            return;
+        m_savedSeconds = Math.Max(0, m_savedSeconds - Math.Max(0, elapsed));
+        if (CanSave && m_savedSeconds > 0)
+            m_renderer.DrawSavedLabel(m_pixels, (byte)(255 * Math.Min(1, m_savedSeconds / 0.75)));
+    }
+
+    private void UpdateScene(double elapsed)
     {
         if (m_keyboard.TakePausePress() && CanPause)
         {
@@ -353,6 +364,7 @@ internal sealed class Campaign : IDisposable
 
     private void BeginArea(Game game)
     {
+        m_savedSeconds = 0;
         m_game = game;
         m_checkpoint = game.CreateCheckpoint();
         if (m_audio != null)
