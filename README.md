@@ -44,6 +44,8 @@ I found this little chap’s hopping animation in the original Golden Axe ROM. A
 - **Mac** — Open the disk image for Apple Silicon or Intel and drag Golden Axe into Applications.
 - **Linux x64** — Extract the archive and run `./GoldenAxe` from the extracted folder.
 
+To start in fullscreen, run `GoldenAxe.exe --fullscreen` on Windows or `./GoldenAxe --fullscreen` on Linux. In Steam, enter `--fullscreen` in the game's **Launch Options**. You can combine it with `--mute` for quiet play.
+
 ### Controls and difficulty
 
 Press a key or any face button on a connected gamepad to start. At the skull, move left or right to rotate the heroes and up or down to choose Easy, Arcade, or Hard, then press Attack to confirm both. Arcade is the default. Easy gives four health bars, reduces enemy health by 25%, and prevents camp thieves from stealing your potions. Arcade and Hard give three health bars. Hard increases enemy health by 25%. Difficulty is included in saved games.
@@ -69,7 +71,7 @@ For USB controllers without an SDL mapping, try buttons 1, 2 and 3 for attack, m
 
 CRT is on by default and softens horizontal pixel transitions while adding scanlines and subtle RGB phosphor stripes. Original shows the unfiltered pixels. The effect fades out at small window sizes to avoid banding.
 
-Leave the title screen idle for 15 seconds to watch a hero play. Press Attack during autoplay to return to the title. Launch with `--mute` for quiet play.
+Leave the title screen idle for 15 seconds to watch a hero play. Press Attack during autoplay to return to the title.
 
 There is one save slot. F5 works during play or while paused and keeps the health, lives and potions you had when you entered the area. **SAVED** briefly appears when the save succeeds. Saving in camp records the start of the area you just finished. F9 works on any screen and replaces the current game without asking.
 

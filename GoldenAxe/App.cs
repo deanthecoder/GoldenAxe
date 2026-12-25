@@ -1,5 +1,6 @@
-using System;
+using System.Linq;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Themes.Fluent;
 
@@ -14,7 +15,10 @@ internal sealed class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var args = desktop.Args ?? [];
-            desktop.MainWindow = new GameWindow(sound: !Array.Exists(args, a => a == "--mute"));
+            var window = new GameWindow(sound: !args.Contains("--mute"));
+            if (args.Contains("--fullscreen"))
+                window.WindowState = WindowState.FullScreen;
+            desktop.MainWindow = window;
         }
         base.OnFrameworkInitializationCompleted();
     }
