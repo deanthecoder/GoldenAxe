@@ -115,6 +115,15 @@ python3 -m http.server 8088 --bind 127.0.0.1 --directory dist/wwwroot
 
 Open [the local game](http://127.0.0.1:8088/). To use another web server, serve the contents of `dist/wwwroot` and set the MIME type for `.wasm` to `application/wasm`. The packer converts PNGs and decompresses Brotli data before compilation. Run it again after changing the assets. See the [asset notice](GoldenAxe/Assets/GoldenAxe/NOTICE.txt) for credits and usage information.
 
+For smoother play on slower machines, compile the game to native WebAssembly. This is optional: the build takes a few minutes and the download is about 50 MB larger. Install the build tools once, then use this publish command instead of the one above.
+
+```sh
+dotnet workload install wasm-tools
+dotnet publish Browser/Browser.csproj -c Release -o dist -p:RunAOTCompilation=true
+```
+
+With a newer SDK than .NET 8, install `wasm-tools-net8` as well.
+
 ## A couple of my other projects
 
 I first built Golden Axe as a playable screensaver for [G33kShell](https://github.com/deanthecoder/G33kShell).
